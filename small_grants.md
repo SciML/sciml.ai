@@ -208,6 +208,63 @@ Julia's `Distributed`/ensemble parallelism and the Weave build pipeline.
 
 **Reviewers**: Chris Rackauckas
 
+## Enforce the Full SBML Test Suite for SBMLToolkit.jl (\$300)
+
+**In Progress**: Claimed by Saumya Singh for the time period of December 1, 2026 - January 1, 2027.
+
+[SBMLToolkit.jl](https://github.com/SciML/SBMLToolkit.jl) imports SBML models into SciML.
+Its pull request tests check 10 cases from the
+[SBML semantic test suite](https://github.com/sbmlteam/sbml-test-suite), but a wrong
+result in the full suite cannot fail CI. The
+[November 30, 2026 full run](https://github.com/SciML/SBMLToolkit.jl/actions/runs/46468580103)
+on `9d8499d0` made 0 test assertions. By the runner's check, 794 of 1822 cases passed.
+Of the 1822, 131 have no L3V2 file.
+
+That check can accept wrong results and reject correct ones. For example, 316 of the 794
+passing cases would still pass if every output except time were zero. It also ignores whether a
+case asks for amounts or concentrations, so it can compare results in the wrong units.
+[#186](https://github.com/SciML/SBMLToolkit.jl/issues/186#issuecomment-7171433482)
+reported that the suite hides failures, and the
+[automated review of #75](https://github.com/SciML/SBMLToolkit.jl/pull/75#issuecomment-7247422506)
+found similar checking problems in older code.
+[#258](https://github.com/SciML/SBMLToolkit.jl/pull/258) adds stricter checks for 11 cases.
+This project would extend them to the full suite, or use equivalent checks agreed with
+the reviewer if #258 is not merged. It does not include the work in #258.
+
+SBMLToolkit's README recommends trying
+[SBMLImporter.jl](https://github.com/sebapersson/SBMLImporter.jl), and the
+[Catalyst docs](https://docs.sciml.ai/Catalyst/stable/model_creation/model_file_loading_and_export/)
+use it to load SBML files. This project is useful only if SciML plans to keep maintaining
+SBMLToolkit. Event handling and other importer changes are out of scope.
+
+**Information to Get Started**: `src/SBMLToolkitTestSuite.jl` and
+`test/sbmltestsuite.jl` in
+[SBMLToolkitTestSuite.jl](https://github.com/SciML/SBMLToolkitTestSuite.jl),
+`test/simresults.jl` in SBMLToolkit.jl, #258, and the
+[comparison rules](https://sbml.org/software/sbml-test-suite/docs/evaluating-outputs/).
+
+**Related Issues**: [#45](https://github.com/SciML/SBMLToolkit.jl/issues/45),
+[#186](https://github.com/SciML/SBMLToolkit.jl/issues/186)
+
+**Success Criteria**: Merged pull requests to SBMLToolkit.jl and SBMLToolkitTestSuite.jl
+such that:
+
+* The suite uses one pinned revision. It checks that the solver succeeds and compares
+  every requested output and time point in the requested units, using the published
+  tolerance. Solver tolerances are tighter than comparison tolerances.
+* The reviewer approves a status for every case: pass, fail, unsupported, or no L3V2
+  file. Fail and unsupported need a reason.
+* The job fails if a passing case stops passing, a case is not run, a required download
+  fails, or Julia crashes. Cases run in separate batches, so one crash does not stop the
+  others. Tests cover these failures without repeating tests in #258.
+* Any change from pass to another status needs an explanation and reviewer approval.
+* The full suite runs on a schedule and can be started by hand. The documentation lists
+  results by feature.
+
+**Recommended Skills**: Julia testing, GitHub Actions and basic SBML
+
+**Reviewers**: To be confirmed by the Steering Council
+
 # Successful Projects Archive
 
 These are the previous SciML small grants projects which have successfully concluded and paid out.
