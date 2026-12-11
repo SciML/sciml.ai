@@ -208,6 +208,74 @@ Julia's `Distributed`/ensemble parallelism and the Weave build pipeline.
 
 **Reviewers**: Chris Rackauckas
 
+## Fix convergence and breakdown detection in LinearSolve.jl’s SimpleGMRES (\$300)
+
+Proposed by **Deep Bhikadiya** ([@deep-bhikadiya](https://github.com/deep-bhikadiya)).
+
+`SimpleGMRES` supports solving independent, equally sized diagonal blocks in a
+single batch. When one block has a zero right-hand side or reaches its exact
+solution before the others, the solver can return `NaN` for every block. A
+second failure affects both the ordinary and block solvers. Multiplying the
+matrix and right-hand side by the same nonzero scalar can change the return
+code from `Success` to `Infeasible`, even though the solution and condition
+number are unchanged.
+
+### Reproducing the problem
+
+The following example uses two nonsingular 2×2 blocks. The first block reaches
+its exact solution in one iteration, while the second needs two.
+
+```julia
+using LinearAlgebra, LinearSolve
+
+A = [2.0  0.0  0.0  0.0
+     0.0  3.0  0.0  0.0
+     0.0  0.0  4.0  1.0
+     0.0  0.0  1.0  3.0]
+b = [1.0, 0.0, 1.0, 2.0]
+
+for alg in (SimpleGMRES(), SimpleGMRES(; blocksize = 2))
+    sol = solve(LinearProblem(A, b), alg; abstol = 0.0, reltol = 1e-10, maxiters = 8)
+    @show sol.retcode norm(A * sol.u - b)
+end
+```
+
+On Julia 1.12.6 at LinearSolve.jl commit `ca34f19b`, the ordinary solver
+returned `Success` with residual norm `2.02e-15`. The block solver returned
+`MaxIters` and four `NaN` values. The failure reproduced with restart enabled
+and disabled. Setting the first block’s right-hand side to zero also
+reproduced it.
+
+For the scaling case, take the same matrix, set `x = [1.0, 1.0, 1.0, 2.0]`
+and `b = A*x`, and solve with `abstol = 0` and `reltol = 100eps(Float64)`.
+Both solvers succeeded at the original scale. After multiplying both `A` and
+`b` by `1e-14`, both reported `Infeasible` after one iteration with relative
+residual `1`.
+
+### Scope and funding justification
+
+Update the block iteration so a converged block retains its solution while
+the remaining blocks continue, including across restarts. Update the
+numerical breakdown checks in the ordinary and block solvers to account for
+the scale of the system. The proposed \$300 covers the solver changes,
+regression tests through `solve` and cached `solve!`, and verification against
+the existing block-allocation test.
+
+### Success criteria
+
+- A nonsingular batch with a zero right-hand side in one block, or with blocks
+  that converge on different iterations, returns `Success` and finite
+  solutions. Each block satisfies its residual tolerance when checked against
+  the original matrix and right-hand side.
+- The original and rescaled systems pass regression tests in `Float32` and
+  `Float64`. Tests check the return code and explicitly compute the relative
+  residual. An inconsistent system remains distinguishable from a successful
+  solve.
+- The block cases pass with restart enabled and disabled, including when a
+  cache is reused with a different right-hand side. The existing
+  block-allocation test continues to pass.
+- The implementation and tests are merged into `SciML/LinearSolve.jl`.
+
 # Successful Projects Archive
 
 These are the previous SciML small grants projects which have successfully concluded and paid out.
