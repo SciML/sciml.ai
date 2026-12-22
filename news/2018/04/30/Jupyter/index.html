@@ -23,8 +23,8 @@ u0 = [<span class=hljs-number >1.0</span>, <span class=hljs-number >0</span>, <s
 du0 = [-<span class=hljs-number >0.04</span>, <span class=hljs-number >0.04</span>, <span class=hljs-number >0.0</span>]
 tspan = (<span class=hljs-number >0.0</span>,<span class=hljs-number >100000.0</span>)
 differential_vars = [<span class=hljs-literal >True</span>,<span class=hljs-literal >True</span>,<span class=hljs-literal >False</span>]
-prob = de.DAEProblem(f,du0,u0,tspan,differential_vars=differential_vars)
-sol = de.solve(prob)</code></pre> <p>The R interface is similar:</p> <pre><code class="R hljs">de <span class=hljs-operator >&lt;-</span> diffeqr<span class=hljs-operator >::</span>diffeq_setup<span class=hljs-punctuation >(</span><span class=hljs-punctuation >)</span>
+prob = de.<span class="hljs-title function_ invoke__">DAEProblem</span>(f,du0,u0,tspan,differential_vars=differential_vars)
+sol = de.<span class="hljs-title function_ invoke__">solve</span>(prob)</code></pre> <p>The R interface is similar:</p> <pre><code class="R hljs">de <span class=hljs-operator >&lt;-</span> diffeqr<span class=hljs-operator >::</span>diffeq_setup<span class=hljs-punctuation >(</span><span class=hljs-punctuation >)</span>
 
 f <span class=hljs-operator >&lt;-</span> <span class=hljs-keyword >function</span> <span class=hljs-punctuation >(</span>du<span class=hljs-punctuation >,</span>u<span class=hljs-punctuation >,</span>p<span class=hljs-punctuation >,</span>t<span class=hljs-punctuation >)</span> <span class=hljs-punctuation >{</span>
   resid1 <span class=hljs-operator >=</span> <span class=hljs-operator >-</span> <span class=hljs-number >0.04</span><span class=hljs-operator >*</span>u<span class=hljs-punctuation >[</span><span class=hljs-number >1</span><span class=hljs-punctuation >]</span>              <span class=hljs-operator >+</span> <span class=hljs-number >1e4</span><span class=hljs-operator >*</span>u<span class=hljs-punctuation >[</span><span class=hljs-number >2</span><span class=hljs-punctuation >]</span><span class=hljs-operator >*</span>u<span class=hljs-punctuation >[</span><span class=hljs-number >3</span><span class=hljs-punctuation >]</span> <span class=hljs-operator >-</span> du<span class=hljs-punctuation >[</span><span class=hljs-number >1</span><span class=hljs-punctuation >]</span>
@@ -42,7 +42,7 @@ udf <span class=hljs-operator >&lt;-</span> as.data.frame<span class=hljs-punctu
 plotly<span class=hljs-operator >::</span>plot_ly<span class=hljs-punctuation >(</span>udf<span class=hljs-punctuation >,</span> x <span class=hljs-operator >=</span> sol<span class=hljs-operator >$</span>t<span class=hljs-punctuation >,</span> y <span class=hljs-operator >=</span> <span class=hljs-operator >~</span>V1<span class=hljs-punctuation >,</span> type <span class=hljs-operator >=</span> <span class=hljs-string >&#x27;scatter&#x27;</span><span class=hljs-punctuation >,</span> mode <span class=hljs-operator >=</span> <span class=hljs-string >&#x27;lines&#x27;</span><span class=hljs-punctuation >)</span> <span class=hljs-operator >|&gt;</span>
   plotly<span class=hljs-operator >::</span>add_trace<span class=hljs-punctuation >(</span>y <span class=hljs-operator >=</span> <span class=hljs-operator >~</span>V2<span class=hljs-punctuation >)</span> <span class=hljs-operator >|&gt;</span>
   plotly<span class=hljs-operator >::</span>add_trace<span class=hljs-punctuation >(</span>y <span class=hljs-operator >=</span> <span class=hljs-operator >~</span>V3<span class=hljs-punctuation >)</span></code></pre> <p>Notice that the interfaces are virtually identical. Even key features about the solution are preserved. For example, the return sol is a continuous function sol&#40;t&#41; in Julia. This is true in Python as well. This means that the in-depth documentation carries across languages as well. Even the <a href="https://docs.sciml.ai/latest/basics/common_solver_opts">common solver options</a> carry across languages. For example, in Julia, to decrease the solver tolerances and specify that we want to use the SUNDIALS IDA algorithm we would do:</p> <pre><code class="julia hljs">sol = solve(prob,IDA(),abstol=<span class=hljs-number >1e-8</span>,reltol=<span class=hljs-number >1e-8</span>)</code></pre>
-<pre><code class="py hljs">sol = solve(prob,de.IDA(),abstol=<span class=hljs-number >1e-8</span>,reltol=<span class=hljs-number >1e-8</span>)</code></pre>
+<pre><code class="py hljs">sol = solve(prob,de.<span class="hljs-title function_ invoke__">IDA</span>(),abstol=<span class=hljs-number >1e-8</span>,reltol=<span class=hljs-number >1e-8</span>)</code></pre>
 <pre><code class="R hljs">sol <span class=hljs-operator >=</span> de<span class=hljs-operator >$</span>solve<span class=hljs-punctuation >(</span>prob<span class=hljs-punctuation >,</span>de<span class=hljs-operator >$</span>IDA<span class=hljs-punctuation >(</span><span class=hljs-punctuation >)</span><span class=hljs-punctuation >,</span>abstol<span class=hljs-operator >=</span><span class=hljs-number >1e-8</span><span class=hljs-punctuation >,</span>reltol<span class=hljs-operator >=</span><span class=hljs-number >1e-8</span><span class=hljs-punctuation >)</span></code></pre>
 <p>This interface commonality means the following:</p>
 <h3 id=anyone_who_has_developed_an_algorithm_on_the_differentialequationsjl_common_interface_automatically_gets_cross_language_compatibility ><a href="#anyone_who_has_developed_an_algorithm_on_the_differentialequationsjl_common_interface_automatically_gets_cross_language_compatibility" class=header-anchor >Anyone who has developed an algorithm on the DifferentialEquations.jl common interface automatically gets cross language compatibility&#33;</a></h3>
@@ -104,19 +104,19 @@ plot(sol) <span class=hljs-comment ># And plot the solution</span></code></pre>
 u0 = [<span class=hljs-number >1.0</span>,<span class=hljs-number >0.0</span>,<span class=hljs-number >0.0</span>]
 tspan = (<span class=hljs-number >0.0</span>,<span class=hljs-number >100.0</span>)
 p = [<span class=hljs-number >10.0</span>,<span class=hljs-number >28.0</span>,<span class=hljs-number >2.66</span>]
-nrp = numpy.zeros((<span class=hljs-number >3</span>,<span class=hljs-number >2</span>))
-prob = de.SDEProblem(f,g,u0,tspan,p,noise_rate_prototype=nrp)
-jit_prob = de.jit(prob)
-sol = de.solve(jit_prob,saveat=<span class=hljs-number >0.005</span>)
+nrp = numpy.<span class="hljs-title function_ invoke__">zeros</span>((<span class=hljs-number >3</span>,<span class=hljs-number >2</span>))
+prob = de.<span class="hljs-title function_ invoke__">SDEProblem</span>(f,g,u0,tspan,p,noise_rate_prototype=nrp)
+jit_prob = de.<span class="hljs-title function_ invoke__">jit</span>(prob)
+sol = de.<span class="hljs-title function_ invoke__">solve</span>(jit_prob,saveat=<span class=hljs-number >0.005</span>)
 
 <span class=hljs-comment ># Now let&#x27;s draw a phase plot</span>
 
-us = de.stack(sol.u)
+us = de.<span class="hljs-title function_ invoke__">stack</span>(sol.<span class=hljs-property >u</span>)
 <span class=hljs-keyword >from</span> mpl_toolkits.mplot3d <span class=hljs-keyword >import</span> Axes3D
-fig = plt.figure()
-ax = fig.add_subplot(<span class=hljs-number >111</span>, projection=<span class=hljs-string >&#x27;3d&#x27;</span>)
-ax.plot(us[<span class=hljs-number >0</span>,:],us[<span class=hljs-number >1</span>,:],us[<span class=hljs-number >2</span>,:])
-plt.show()</code></pre>
+fig = plt.<span class="hljs-title function_ invoke__">figure</span>()
+ax = fig.<span class="hljs-title function_ invoke__">add_subplot</span>(<span class=hljs-number >111</span>, projection=<span class=hljs-string >&#x27;3d&#x27;</span>)
+ax.<span class="hljs-title function_ invoke__">plot</span>(us[<span class=hljs-number >0</span>,:],us[<span class=hljs-number >1</span>,:],us[<span class=hljs-number >2</span>,:])
+plt.<span class="hljs-title function_ invoke__">show</span>()</code></pre>
 
 <center><img src="https://user-images.githubusercontent.com/1814174/39089391-e91f0494-457a-11e8-860a-865caa26c262.png"/></center>
 
@@ -170,14 +170,14 @@ sol <span class=hljs-operator >&lt;-</span> de<span class=hljs-operator >$</span
 udf <span class=hljs-operator >&lt;-</span> as.data.frame<span class=hljs-punctuation >(</span>t<span class=hljs-punctuation >(</span>sapply<span class=hljs-punctuation >(</span>sol<span class=hljs-operator >$</span>u<span class=hljs-punctuation >,</span>identity<span class=hljs-punctuation >)</span><span class=hljs-punctuation >)</span><span class=hljs-punctuation >)</span>
 plotly<span class=hljs-operator >::</span>plot_ly<span class=hljs-punctuation >(</span>udf<span class=hljs-punctuation >,</span> x <span class=hljs-operator >=</span> sol<span class=hljs-operator >$</span>t<span class=hljs-punctuation >,</span> y <span class=hljs-operator >=</span> <span class=hljs-operator >~</span>V1<span class=hljs-punctuation >,</span> type <span class=hljs-operator >=</span> <span class=hljs-string >&#x27;scatter&#x27;</span><span class=hljs-punctuation >,</span> mode <span class=hljs-operator >=</span> <span class=hljs-string >&#x27;lines&#x27;</span><span class=hljs-punctuation >)</span> <span class=hljs-operator >|&gt;</span> plotly<span class=hljs-operator >::</span>add_trace<span class=hljs-punctuation >(</span>y <span class=hljs-operator >=</span> <span class=hljs-operator >~</span>V2<span class=hljs-punctuation >)</span></code></pre>
 <p>and Python:</p>
-<pre><code class="py hljs">f = de.seval(<span class=hljs-string >&quot;&quot;&quot;
+<pre><code class="py hljs">f = de.<span class="hljs-title function_ invoke__">seval</span>(<span class=hljs-string >&quot;&quot;&quot;
 function f(du, u, h, p, t)
   du[1] = 1.1/(1 + sqrt(10)*(h(p, t-20)[1])^(5/4)) - 10*u[1]/(1 + 40*u[2])
   du[2] = 100*u[1]/(1 + 40*u[2]) - 2.43*u[2]
 end&quot;&quot;&quot;</span>)
 u0 = [<span class=hljs-number >1.05767027</span>/<span class=hljs-number >3</span>, <span class=hljs-number >1.030713491</span>/<span class=hljs-number >3</span>]
 
-h = de.seval(<span class=hljs-string >&quot;&quot;&quot;
+h = de.<span class="hljs-title function_ invoke__">seval</span>(<span class=hljs-string >&quot;&quot;&quot;
 function h(p,t)
   [1.05767027/3, 1.030713491/3]
 end
@@ -185,16 +185,16 @@ end
 
 tspan = (<span class=hljs-number >0.0</span>, <span class=hljs-number >100.0</span>)
 constant_lags = [<span class=hljs-number >20.0</span>]
-prob = de.DDEProblem(f,u0,h,tspan,constant_lags=constant_lags)
-sol = de.solve(prob,saveat=<span class=hljs-number >0.1</span>)
+prob = de.<span class="hljs-title function_ invoke__">DDEProblem</span>(f,u0,h,tspan,constant_lags=constant_lags)
+sol = de.<span class="hljs-title function_ invoke__">solve</span>(prob,saveat=<span class=hljs-number >0.1</span>)
 
-u1 = [sol.u[i][<span class=hljs-number >0</span>] <span class=hljs-keyword >for</span> i <span class=hljs-keyword >in</span> <span class=hljs-built_in >range</span>(<span class=hljs-number >0</span>,<span class=hljs-built_in >len</span>(sol.u))]
-u2 = [sol.u[i][<span class=hljs-number >1</span>] <span class=hljs-keyword >for</span> i <span class=hljs-keyword >in</span> <span class=hljs-built_in >range</span>(<span class=hljs-number >0</span>,<span class=hljs-built_in >len</span>(sol.u))]
+u1 = [sol.u[i][<span class=hljs-number >0</span>] <span class=hljs-keyword >for</span> i <span class=hljs-keyword >in</span> <span class=hljs-built_in >range</span>(<span class=hljs-number >0</span>,<span class=hljs-built_in >len</span>(sol.<span class=hljs-property >u</span>))]
+u2 = [sol.u[i][<span class=hljs-number >1</span>] <span class=hljs-keyword >for</span> i <span class=hljs-keyword >in</span> <span class=hljs-built_in >range</span>(<span class=hljs-number >0</span>,<span class=hljs-built_in >len</span>(sol.<span class=hljs-property >u</span>))]
 
 <span class=hljs-keyword >import</span> matplotlib.pyplot <span class=hljs-keyword >as</span> plt
-plt.plot(sol.t,u1)
-plt.plot(sol.t,u2)
-plt.show()</code></pre>
+plt.<span class="hljs-title function_ invoke__">plot</span>(sol.<span class=hljs-property >t</span>,u1)
+plt.<span class="hljs-title function_ invoke__">plot</span>(sol.<span class=hljs-property >t</span>,u2)
+plt.<span class="hljs-title function_ invoke__">show</span>()</code></pre>
 
 <img src="https://user-images.githubusercontent.com/1814174/39023532-10bdd750-43f0-11e8-837d-156d33ea2f99.png"/>
 
@@ -213,19 +213,19 @@ plt.show()</code></pre>
 
 u0 = [<span class=hljs-number >1.0</span>,<span class=hljs-number >0.0</span>,<span class=hljs-number >0.0</span>]
 tspan = (<span class=hljs-number >0.</span>, <span class=hljs-number >100.</span>)
-t = np.linspace(<span class=hljs-number >0</span>, <span class=hljs-number >100</span>, <span class=hljs-number >1001</span>)
+t = np.<span class="hljs-title function_ invoke__">linspace</span>(<span class=hljs-number >0</span>, <span class=hljs-number >100</span>, <span class=hljs-number >1001</span>)
 sol = odeint(f, u0, t, args=(<span class=hljs-number >10.0</span>,<span class=hljs-number >28.0</span>,<span class=hljs-number >8</span>/<span class=hljs-number >3</span>))
 
 <span class=hljs-keyword >def</span> <span class="hljs-title function_">time_func</span>():
     odeint(f, u0, t, args=(<span class=hljs-number >10.0</span>,<span class=hljs-number >28.0</span>,<span class=hljs-number >8</span>/<span class=hljs-number >3</span>),rtol = <span class=hljs-number >1e-8</span>, atol=<span class=hljs-number >1e-8</span>)
 
-timeit.Timer(time_func).timeit(number=<span class=hljs-number >100</span>) <span class=hljs-comment ># 4.273871208999935</span>
+timeit.<span class="hljs-title function_ invoke__">Timer</span>(time_func).<span class="hljs-title function_ invoke__">timeit</span>(number=<span class=hljs-number >100</span>) <span class=hljs-comment ># 4.273871208999935</span>
 
-numba_f = numba.jit(f)
+numba_f = numba.<span class="hljs-title function_ invoke__">jit</span>(f)
 <span class=hljs-keyword >def</span> <span class="hljs-title function_">time_func</span>():
     odeint(numba_f, u0, t, args=(<span class=hljs-number >10.0</span>,<span class=hljs-number >28.0</span>,<span class=hljs-number >8</span>/<span class=hljs-number >3</span>),rtol = <span class=hljs-number >1e-8</span>, atol=<span class=hljs-number >1e-8</span>)
 
-timeit.Timer(time_func).timeit(number=<span class=hljs-number >100</span>) <span class=hljs-comment ># 2.749094666000019</span></code></pre>
+timeit.<span class="hljs-title function_ invoke__">Timer</span>(time_func).<span class="hljs-title function_ invoke__">timeit</span>(number=<span class=hljs-number >100</span>) <span class=hljs-comment ># 2.749094666000019</span></code></pre>
 <p>If we replace that with the naïve Julia JIT-compiled function into diffeqpy, it speeds up a lot:</p>
 <pre><code class="py hljs"><span class=hljs-keyword >def</span> <span class="hljs-title function_">f</span>(<span class=hljs-params >du,u,p,t</span>):
     x, y, z = u
@@ -237,18 +237,18 @@ timeit.Timer(time_func).timeit(number=<span class=hljs-number >100</span>) <span
 u0 = [<span class=hljs-number >1.0</span>,<span class=hljs-number >0.0</span>,<span class=hljs-number >0.0</span>]
 tspan = (<span class=hljs-number >0.</span>, <span class=hljs-number >100.</span>)
 p = [<span class=hljs-number >10.0</span>,<span class=hljs-number >28.0</span>,<span class=hljs-number >2.66</span>]
-prob = de.ODEProblem(f, u0, tspan, p)
-fastprob = de.jit(prob)
-sol = de.solve(fastprob,saveat=t,abstol=<span class=hljs-number >1e-8</span>,reltol=<span class=hljs-number >1e-8</span>)
+prob = de.<span class="hljs-title function_ invoke__">ODEProblem</span>(f, u0, tspan, p)
+fastprob = de.<span class="hljs-title function_ invoke__">jit</span>(prob)
+sol = de.<span class="hljs-title function_ invoke__">solve</span>(fastprob,saveat=t,abstol=<span class=hljs-number >1e-8</span>,reltol=<span class=hljs-number >1e-8</span>)
 
 <span class=hljs-keyword >def</span> <span class="hljs-title function_">time_func</span>():
-    sol = de.solve(fastprob,saveat=t,abstol=<span class=hljs-number >1e-8</span>,reltol=<span class=hljs-number >1e-8</span>)
+    sol = de.<span class="hljs-title function_ invoke__">solve</span>(fastprob,saveat=t,abstol=<span class=hljs-number >1e-8</span>,reltol=<span class=hljs-number >1e-8</span>)
 
-timeit.Timer(time_func).timeit(number=<span class=hljs-number >100</span>) <span class=hljs-comment ># 1.1045269999999618</span></code></pre>
+timeit.<span class="hljs-title function_ invoke__">Timer</span>(time_func).<span class="hljs-title function_ invoke__">timeit</span>(number=<span class=hljs-number >100</span>) <span class=hljs-comment ># 1.1045269999999618</span></code></pre>
 <pre><code class="py hljs"><span class=hljs-keyword >def</span> <span class="hljs-title function_">time_func</span>():
-    sol = de.solve(fastprob,de.Tsit5(),saveat=t,abstol=<span class=hljs-number >1e-8</span>,reltol=<span class=hljs-number >1e-8</span>)
+    sol = de.<span class="hljs-title function_ invoke__">solve</span>(fastprob,de.<span class="hljs-title function_ invoke__">Tsit5</span>(),saveat=t,abstol=<span class=hljs-number >1e-8</span>,reltol=<span class=hljs-number >1e-8</span>)
 
-timeit.Timer(time_func).timeit(number=<span class=hljs-number >100</span>) <span class=hljs-comment ># 0.646715709000091</span></code></pre>
+timeit.<span class="hljs-title function_ invoke__">Timer</span>(time_func).<span class="hljs-title function_ invoke__">timeit</span>(number=<span class=hljs-number >100</span>) <span class=hljs-comment ># 0.646715709000091</span></code></pre>
 <p>If we were using pure-Julia, we could get another 2x-3x out by using <a href="https://github.com/JuliaArrays/StaticArrays.jl">StaticArrays.jl</a>. Again, the emphasis here is both the efficiency of the implementation and the method, with the method mattering a lot. SciPy is defaluting to just LSODA here, while diffeqpy is making a choice from 100&#39;s of methods, pulling a default based on the characteristics of the problem and the arguments. Even then, we can improve on the defaults by making a smart choice. 10x faster can mean a lot when you&#39;re running week long parameter estimations &#40;oops, less than a day now&#33;&#41;.</p>
 <p>The same story happens in R. With deSolve, we time vode:</p>
 <pre><code class="R hljs">chaos <span class=hljs-operator >&lt;-</span> <span class=hljs-keyword >function</span><span class=hljs-punctuation >(</span>t<span class=hljs-punctuation >,</span> state<span class=hljs-punctuation >,</span> parameters<span class=hljs-punctuation >)</span> <span class=hljs-punctuation >{</span>
